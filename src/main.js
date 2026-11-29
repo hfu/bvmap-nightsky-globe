@@ -1,6 +1,6 @@
 import { createGlobe } from "@ortho-earth/globe";
 
-const STYLE = "https://stars.optgeo.org/style/bvmap-nightsky";
+const STYLE = "https://stars.optgeo.org/style/bvmap-koicha-nightsky";
 // Terrarium-encoded nationwide Japan terrain (GSI DEM 1m/5m/10m, priority-merged), served by stars.optgeo.org.
 const TERRAIN = "https://stars.optgeo.org/mapterhorn-japan-bridge/{z}/{x}/{y}";
 const q = new URLSearchParams(location.search);
@@ -9,14 +9,14 @@ const q = new URLSearchParams(location.search);
 // style's sources. The bvmap source already carries the GSI text; fetch the style and append the rest to it.
 const style = await (await fetch(STYLE)).json();
 style.sources.bvmap.attribution +=
-  '・bvmap-nightsky: a <a href="https://dwg7.unopengis.org/" target="_blank" rel="noopener">dwg7</a> activity, not an official GSI product' +
+  '・bvmap-koicha-nightsky: a <a href="https://dwg7.unopengis.org/" target="_blank" rel="noopener">dwg7</a> activity, not an official GSI product' +
   '・Terrain: 国土地理院 (GSI) DEM, processed with <a href="https://github.com/hfu/mapterhorn-japan-bridge" target="_blank" rel="noopener">Mapterhorn (japan-bridge)</a>';
 
 // zoomScale "maplibre": numeric zoom follows MapLibre's scale (engine z = MapLibre z + 1); an attempt to close small style differences (e.g. line widths).
-// The style's opaque land fill (bvmap-行政区画) has the same colour as the background from z8 up, but over terrain it hides
-// contour lines on some slopes. Keep it only below z9 (where the background is the sea colour) and let the background show above.
+// The style's opaque land fill (bvmap-行政区画) has the same colour as the background from z7 up (bvmap-koicha zooms are shifted by -1), but over terrain it hides
+// contour lines on some slopes. Keep it only below z8 (where the background is the sea colour) and let the background show above.
 const landFill = style.layers.find((l) => l.id === "bvmap-行政区画");
-if (landFill) landFill.maxzoom = 9;
+if (landFill) landFill.maxzoom = 8;
 
 // Start over Japan, where the bvmap tiles and the terrain have data. urlHash keeps the view in the URL hash
 // (Ortho Earth's standard "#zoom/lat/lon/<pitch>t/<bearing>r"); an incoming hash is passed on as the initial `view`.
